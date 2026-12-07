@@ -2096,6 +2096,82 @@ html.menu-open .site-header .icon-btn:hover {
   transform: translate(-50%, 0);
 }
 
+/* Cookie consent banner */
+.consent {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2500;
+  width: min(420px, calc(100% - 48px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.6);
+}
+
+.consent[hidden] {
+  display: none;
+}
+
+.consent__title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.consent__text {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.consent__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.consent__btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.consent__btn--ghost {
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+
+.consent__btn--ghost:hover {
+  border-color: var(--accent);
+}
+
+.consent__btn--primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.consent__btn--primary:hover {
+  background: var(--primary-strong);
+}
+
+.footer-cookies {
+  font-size: 13px;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.3s var(--ease);
+}
+
+.footer-cookies:hover {
+  color: var(--text);
+}
+
 .back-to-top {
   position: fixed;
   right: 28px;
@@ -2548,6 +2624,13 @@ html.menu-open .site-header .icon-btn:hover {
 
   .modal-title-text {
     font-size: 1.55rem;
+  }
+
+  .consent {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
   }
 
   .back-to-top {

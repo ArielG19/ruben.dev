@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
   initBackToTop();
   initCopyrightYear();
+  initConsent();
 });
 
 /* ==========================================================================
@@ -299,6 +300,7 @@ function initProjectModal() {
       e.stopPropagation();
       const parentCard = btn.closest('.project-cyber-card') || btn;
 
+      trackEvent('select_content', { content_type: 'project', item_id: parentCard.getAttribute('data-title') });
       openModal({
         title: parentCard.getAttribute('data-title'),
         category: parentCard.getAttribute('data-cat-label') || parentCard.getAttribute('data-category'),
@@ -374,6 +376,7 @@ function initContactForm() {
 
     const subject = encodeURIComponent(`Nuevo mensaje de contacto: ${name}`);
     const body = encodeURIComponent(`Nombre: ${name}\nEmail: ${email}\n\nMensaje:\n${message}`);
+    trackEvent('generate_lead', { method: 'contact_form' });
     window.location.href = `mailto:info@ia-automator.com?subject=${subject}&body=${body}`;
 
     showToast(`¡Gracias ${name}! Abriendo tu cliente de correo...`);
@@ -401,5 +404,81 @@ function initCopyrightYear() {
   const yearEl = document.getElementById('copyright-year');
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+}
+
+/* ==========================================================================
+   10. Cookie consent + Google Analytics 4
+   GA4 is not loaded until the visitor accepts (EU / AEPD). The choice is stored
+   in localStorage and can be changed from "Preferencias de cookies" in the footer.
+   ========================================================================== */
+const GA_MEASUREMENT_ID = 'G-H6HLWW7P1P';
+const CONSENT_KEY = 'ruben_portfolio_consent';
+
+function loadAnalytics() {
+  if (window.__gaLoaded) return;
+  window.__gaLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+  window.gtag('js', new Date());
+  window.gtag('config', GA_MEASUREMENT_ID);
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
+  document.head.appendChild(script);
+}
+
+function disableAnalytics() {
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', { analytics_storage: 'denied' });
+  }
+  // Remove the GA cookies already set on this site
+  document.cookie.split(';').map(c => c.trim().split('=')[0]).filter(n => /^_ga/.test(n)).forEach(name => {
+    const expire = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    document.cookie = expire;
+    document.cookie = expire + '; domain=' + location.hostname;
+    document.cookie = expire + '; domain=.' + location.hostname;
+  });
+}
+
+// Small helper so the rest of the code can send events only when GA is active
+function trackEvent(name, params) {
+  if (window.__gaLoaded && typeof window.gtag === 'function') window.gtag('event', name, params || {});
+}
+
+function initConsent() {
+  const banner = document.getElementById('consent-banner');
+  const settingsBtn = document.getElementById('cookie-settings');
+  if (!banner) return;
+
+  let saved = null;
+  try { saved = localStorage.getItem(CONSENT_KEY); } catch (e) {}
+
+  if (saved === 'granted') loadAnalytics();
+  else if (saved !== 'denied') banner.hidden = false;
+
+  banner.querySelectorAll('[data-consent]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const choice = btn.getAttribute('data-consent');
+      try { localStorage.setItem(CONSENT_KEY, choice); } catch (e) {}
+      if (choice === 'granted') loadAnalytics();
+      else disableAnalytics();
+      banner.hidden = true;
+    });
+  });
+
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+      banner.hidden = false;
+      const first = banner.querySelector('[data-consent="granted"]');
+      if (first) first.focus();
+    });
   }
 }
