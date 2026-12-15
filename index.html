@@ -151,14 +151,14 @@
           <div class="hero-stats">
             <div class="stat-card stat-card--cream">
               <div>
-                <strong class="stat-num">133</strong>
+                <strong class="stat-num">315</strong>
                 <span class="stat-label">herramientas MCP</span>
               </div>
-              <p class="stat-note">Las que mis conectores dan a Claude en 6 servicios</p>
+              <p class="stat-note">Las que mis conectores dan a Claude en 10 servicios</p>
             </div>
             <div class="stat-card stat-card--glass">
               <div>
-                <strong class="stat-num">10</strong>
+                <strong class="stat-num">11</strong>
                 <span class="stat-label">proyectos destacados</span>
               </div>
               <p class="stat-note">Webs, plugins, apps con IA y front-end</p>
@@ -356,8 +356,8 @@
         </div>
 
         <div class="filter-bar animate-on-scroll" id="project-filters">
-          <button class="filter-tab-btn active" data-filter="all" aria-pressed="true">Todos (10)</button>
-          <button class="filter-tab-btn" data-filter="ai-dev">IA &amp; Automatización (3)</button>
+          <button class="filter-tab-btn active" data-filter="all" aria-pressed="true">Todos (11)</button>
+          <button class="filter-tab-btn" data-filter="ai-dev">IA &amp; Automatización (4)</button>
           <button class="filter-tab-btn" data-filter="wordpress">WordPress &amp; Proyectos Web (6)</button>
           <button class="filter-tab-btn" data-filter="frontend">Front-End &amp; UI (1)</button>
         </div>
@@ -396,27 +396,55 @@
           <article class="project-cyber-card animate-on-scroll" data-category="ai-dev"
                data-title="MCP Control"
                data-cat-label="IA &amp; Conectores MCP"
-               data-desc="&lt;p&gt;&lt;strong&gt;Qué hace:&lt;/strong&gt; le pides algo con tus palabras y Claude decide qué consultar y cruza los datos: horas del equipo por proyecto, dominios que caducan sin renovación automática, visitas que caen de un mes a otro, compromisos de una reunión, lo que lastra la carga móvil de una web o un buzón por ordenar.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Cómo:&lt;/strong&gt; cada conector se crea desde un panel con sus credenciales (admite varias cuentas) y genera una URL secreta que se pega en Claude, en Ajustes → Conectores. Las claves se quedan en el servidor y lo irreversible, como enviar un correo, pide confirmación.&lt;/p&gt;"
-               data-tech="Node.js, Model Context Protocol, Claude, Toggl Track, Hostinger API, Google Analytics 4, Search Console, tl;dv, PageSpeed Insights"
-               data-image="img/proyecto_conectores.webp"
-               data-live="https://conectores.ia-automator.com/">
+               data-desc="&lt;p&gt;&lt;strong&gt;Qué hace:&lt;/strong&gt; le pides algo con tus palabras y Claude decide qué consultar: las horas del equipo en Toggl, los dominios que caducan en Hostinger, las páginas que pierden visitas en Analytics, las búsquedas de Google Ads que gastan sin convertir, el coste por lead en Meta, quién debe dinero en STEL Order o una landing diseñada directamente en Figma.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Cómo:&lt;/strong&gt; cada conector se crea desde un panel con sus credenciales, admite varias cuentas y se comparte con el equipo con permisos por persona. Genera una URL secreta que se pega en Claude o en ChatGPT. Las claves se quedan en el servidor y lo delicado, como publicar en redes, pide aprobación antes.&lt;/p&gt;"
+               data-tech="Node.js, Model Context Protocol, Claude, Google Analytics 4, Search Console, Tag Manager, Google Ads, Meta Graph API, Hostinger API, Toggl Track, tl;dv, PageSpeed Insights, STEL Order, Figma"
+               data-image="img/proyecto_mcp.webp"
+               data-live="https://mcp.ia-automator.com/">
             <div class="card-thumb-wrap">
-              <span class="card-floating-tag"><i class="fas fa-network-wired" aria-hidden="true"></i> 6 servicios</span>
-              <img src="img/proyecto_conectores.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Vista previa de MCP Control: conversación con Claude y conectores activos" class="card-thumb-img">
+              <span class="card-floating-tag"><i class="fas fa-network-wired" aria-hidden="true"></i> 10 servicios</span>
+              <img src="img/proyecto_mcp.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Vista previa de MCP Control: conversación con Claude y conectores activos" class="card-thumb-img">
               <div class="card-hover-mask">
                 <button class="btn-quick-preview btn-preview" aria-label="Ver detalle de MCP Control"><i class="fas fa-eye" aria-hidden="true"></i> Detalle</button>
-                <a href="https://conectores.ia-automator.com/" target="_blank" rel="noopener noreferrer" class="btn-quick-visit" aria-label="Visitar la web de MCP Control"><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
+                <a href="https://mcp.ia-automator.com/" target="_blank" rel="noopener noreferrer" class="btn-quick-visit" aria-label="Visitar la web de MCP Control"><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
               </div>
             </div>
             <div class="card-body-wrap">
               <span class="card-cat-tag">IA &amp; Conectores MCP</span>
               <h3 class="card-heading">MCP Control</h3>
-              <p class="card-summary">Hub privado de conectores MCP: Claude consulta y actúa en Toggl, Hostinger, Google Analytics, tl;dv, PageSpeed y el correo.</p>
+              <p class="card-summary">Hub de conectores MCP: Claude consulta, analiza y actúa en Google, Meta, Hostinger, Figma, STEL Order y más desde una sola conversación.</p>
               <ul class="card-badges-row" aria-label="Tecnologías">
                 <li class="pill-mini">Model Context Protocol</li>
                 <li class="pill-mini">Claude</li>
                 <li class="pill-mini">Node.js</li>
                 <li class="pill-mini">APIs REST</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="project-cyber-card animate-on-scroll" data-category="ai-dev"
+               data-title="Metrics AR — YouTube con IA"
+               data-cat-label="IA &amp; Analítica"
+               data-desc="&lt;p&gt;&lt;strong&gt;Qué hace:&lt;/strong&gt; un panel con vistas, suscriptores, tiempo de visualización e ingresos de todos tus canales, más retención, vídeos más vistos y audiencia por país, edad y dispositivo. Gemini estudia los datos y propone el calendario del mes con títulos pensados para SEO, hora de publicación, palabras clave e idea de miniatura. También cambia la visibilidad de los vídeos, exporta informes en PDF o CSV y avisa cuando caen las vistas.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Cómo:&lt;/strong&gt; React y Node con las APIs de YouTube Data y YouTube Analytics, conectadas con el inicio de sesión de Google. Los tokens se quedan en el servidor y las métricas se guardan unas horas para que el panel cargue rápido sin gastar cuota.&lt;/p&gt;"
+               data-tech="React, Node.js, Gemini, YouTube Data API, YouTube Analytics API, Google OAuth"
+               data-image="img/proyecto_metrics.webp"
+               data-live="https://metrics.ia-automator.com/">
+            <div class="card-thumb-wrap">
+              <span class="card-floating-tag"><i class="fab fa-youtube" aria-hidden="true"></i> YouTube</span>
+              <img src="img/proyecto_metrics.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Vista previa del panel de Metrics AR: métricas de los canales, plan de contenido y países" class="card-thumb-img">
+              <div class="card-hover-mask">
+                <button class="btn-quick-preview btn-preview" aria-label="Ver detalle de Metrics AR — YouTube con IA"><i class="fas fa-eye" aria-hidden="true"></i> Detalle</button>
+                <a href="https://metrics.ia-automator.com/" target="_blank" rel="noopener noreferrer" class="btn-quick-visit" aria-label="Visitar la web de Metrics AR"><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
+              </div>
+            </div>
+            <div class="card-body-wrap">
+              <span class="card-cat-tag">IA &amp; Analítica</span>
+              <h3 class="card-heading">Metrics AR — YouTube con IA</h3>
+              <p class="card-summary">Reúne las analíticas de todos tus canales de YouTube y convierte esos datos en un plan de contenido para cada mes.</p>
+              <ul class="card-badges-row" aria-label="Tecnologías">
+                <li class="pill-mini">React</li>
+                <li class="pill-mini">Node.js</li>
+                <li class="pill-mini">Gemini</li>
+                <li class="pill-mini">YouTube Analytics API</li>
               </ul>
             </div>
           </article>
