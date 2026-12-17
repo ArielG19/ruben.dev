@@ -176,25 +176,17 @@ button {
 }
 
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--primary);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
   flex: none;
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 
-.brand-mark--sm {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  font-size: 10px;
+.brand:hover .brand-mark {
+  transform: rotate(-8deg);
 }
 
 
@@ -479,11 +471,6 @@ button {
   justify-self: start;
 }
 
-.site-header .brand-mark {
-  background: #fff;
-  color: var(--red);
-}
-
 .site-header.scrolled,
 html.menu-open .site-header {
   --h-ink: var(--text);
@@ -500,12 +487,6 @@ html.menu-open .site-header .header-inner {
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
-}
-
-.site-header.scrolled .brand-mark,
-html.menu-open .site-header .brand-mark {
-  background: var(--primary);
-  color: #fff;
 }
 
 .nav-menu {
