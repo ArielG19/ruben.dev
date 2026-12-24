@@ -2199,6 +2199,20 @@ html.menu-open .site-header .icon-btn:hover {
   padding: 0 0.08em 0.2em;
 }
 
+/* Photos drift inside their frame while scrolling. The spare height hides the edges.
+   Own properties (not transform), so the hover zoom keeps working */
+.motion-scroll .about-photo img,
+.motion-scroll .info-card--photo img {
+  top: -7%;
+  height: 114%;
+  translate: 0 var(--photo-shift, 0%);
+}
+
+.about-photo img,
+.info-card--photo img {
+  scale: var(--photo-zoom, 1);
+}
+
 /* Hero hidden until its intro starts. The animation shows it if the script never runs */
 .motion-wait .hero-copy,
 .motion-wait .hero-band {
