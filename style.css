@@ -1832,6 +1832,25 @@ html.menu-open .site-header .icon-btn:hover {
   margin-top: 8px;
 }
 
+.contact-form .pill-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.form-status {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.field-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* --- Footer --------------------------------------------------------------- */
 .site-footer {
   position: relative;

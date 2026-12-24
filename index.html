@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 
@@ -776,24 +776,30 @@
 
           <div class="contact-form-card animate-on-scroll">
             <h3 class="form-title">Envíame un mensaje</h3>
-            <p class="form-subtitle">Se abrirá tu programa de correo con el mensaje listo para enviar.</p>
-            <form id="contact-form" class="contact-form">
+            <p class="form-subtitle">Me llega directamente al correo y te respondo por email.</p>
+            <form id="contact-form" class="contact-form" action="https://ia-automator.com/api/portfolio.php" method="post">
               <div class="field">
                 <label for="form-name">Nombre</label>
-                <input type="text" id="form-name" name="name" placeholder="Ej. Carlos García" autocomplete="name" required>
+                <input type="text" id="form-name" name="name" placeholder="Ej. Carlos García" autocomplete="name" maxlength="100" required>
               </div>
               <div class="field">
                 <label for="form-email">Tu email</label>
-                <input type="email" id="form-email" name="email" placeholder="ejemplo@empresa.com" autocomplete="email" required>
+                <input type="email" id="form-email" name="email" placeholder="ejemplo@empresa.com" autocomplete="email" maxlength="150" required>
               </div>
               <div class="field">
                 <label for="form-message">Mensaje</label>
-                <textarea id="form-message" name="message" rows="4" placeholder="Describe tu proyecto, plazos o propuesta..." required></textarea>
+                <textarea id="form-message" name="message" rows="4" placeholder="Describe tu proyecto, plazos o propuesta..." maxlength="5000" required></textarea>
+              </div>
+              <!-- Spam trap: people never see or reach it -->
+              <div class="field-trap" aria-hidden="true">
+                <label for="form-website">No rellenes este campo</label>
+                <input type="text" id="form-website" name="website" tabindex="-1" autocomplete="off">
               </div>
               <button type="submit" class="pill-btn pill-btn--orange pill-btn--block" id="submit-btn">
                 <span>Enviar mensaje</span>
                 <span class="pill-btn__icon"><i class="fas fa-paper-plane" aria-hidden="true"></i></span>
               </button>
+              <p class="form-status" id="form-status" role="alert" hidden></p>
             </form>
           </div>
         </div>
@@ -879,6 +885,6 @@
   <script src="js/vendor/SplitText.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>
   <script src="js/motion.js?v=2"></script>
-  <script src="js/app.js?v=11" onerror="document.documentElement.classList.remove('js', 'motion-wait')"></script>
+  <script src="js/app.js?v=12" onerror="document.documentElement.classList.remove('js', 'motion-wait')"></script>
 </body>
 </html>

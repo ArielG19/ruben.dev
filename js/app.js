@@ -368,25 +368,74 @@ function showToast(message) {
 }
 
 /* ==========================================================================
-   7. Contact Form (opens the visitor's mail client)
+   7. Contact Form (sent by api/portfolio.php on ia-automator.com)
    ========================================================================== */
 function initContactForm() {
   const form = document.getElementById('contact-form');
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  const button = document.getElementById('submit-btn');
+  const label = button.querySelector('span');
+  const status = document.getElementById('form-status');
+  const idleLabel = label.textContent;
+  const genericError = 'No se ha podido enviar. Escríbeme a info@ia-automator.com.';
+  const MIN_TOKEN_AGE = 2500; // the server rejects faster submissions as spam
+  let token = null; // { value: Promise<string>, time: number }
+  let sending = false;
+
+  const request = async (url, options = {}) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(url, { ...options, signal: controller.signal });
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  // Asked for when the visitor starts writing, so just visiting the page sends nothing
+  const getToken = () => {
+    if (!token) {
+      const current = { time: Date.now(), value: request(`${form.action}?token=1`).then((data) => data.tk) };
+      current.value.then(() => { current.time = Date.now(); }, () => { if (token === current) token = null; });
+      token = current;
+    }
+    return token;
+  };
+  form.addEventListener('focusin', getToken, { once: true });
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('form-name').value;
-    const email = document.getElementById('form-email').value;
-    const message = document.getElementById('form-message').value;
+    if (sending) return;
+    sending = true;
+    status.hidden = true;
+    button.disabled = true;
+    label.textContent = 'Enviando...';
 
-    const subject = encodeURIComponent(`Nuevo mensaje de contacto: ${name}`);
-    const body = encodeURIComponent(`Nombre: ${name}\nEmail: ${email}\n\nMensaje:\n${message}`);
-    trackEvent('generate_lead', { method: 'contact_form' });
-    window.location.href = `mailto:info@ia-automator.com?subject=${subject}&body=${body}`;
+    try {
+      const data = new URLSearchParams(new FormData(form));
+      const current = getToken();
+      data.set('tk', await current.value);
+      const wait = MIN_TOKEN_AGE - (Date.now() - current.time);
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 
-    showToast(`¡Gracias ${name}! Abriendo tu cliente de correo...`);
-    form.reset();
+      const result = await request(form.action, { method: 'POST', body: data });
+      if (!result.ok) throw Object.assign(new Error('rejected'), { userMessage: result.error });
+
+      trackEvent('generate_lead', { method: 'contact_form' });
+      showToast(`¡Gracias, ${data.get('name').trim()}! Mensaje enviado.`);
+      form.reset();
+    } catch (error) {
+      // The text stays in the form so nothing is lost
+      status.textContent = error.userMessage || genericError;
+      status.hidden = false;
+    } finally {
+      token = null;
+      sending = false;
+      button.disabled = false;
+      label.textContent = idleLabel;
+    }
   });
 }
 
