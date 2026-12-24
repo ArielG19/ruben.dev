@@ -2188,6 +2188,28 @@ html.menu-open .site-header .icon-btn:hover {
   transform: none;
 }
 
+/* GSAP layer (js/motion.js) */
+.is-animating {
+  transition: none !important;
+}
+
+/* Room for descenders inside the line masks, without moving the layout */
+.motion-line-mask {
+  margin: 0 -0.08em -0.2em;
+  padding: 0 0.08em 0.2em;
+}
+
+/* Hero hidden until its intro starts. The animation shows it if the script never runs */
+.motion-wait .hero-copy,
+.motion-wait .hero-band {
+  visibility: hidden;
+  animation: motion-failsafe 0s 3s forwards;
+}
+
+@keyframes motion-failsafe {
+  to { visibility: visible; }
+}
+
 /* ==========================================================================
    Responsive
    ========================================================================== */

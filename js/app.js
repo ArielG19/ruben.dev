@@ -145,9 +145,15 @@ function initNavigation() {
 }
 
 /* ==========================================================================
-   3. Scroll Entrance Animations (Intersection Observer)
+   3. Scroll Entrance Animations (GSAP in motion.js, or this CSS reveal as fallback)
    ========================================================================== */
 function initScrollAnimations() {
+  if (typeof initMotion === 'function') {
+    if (initMotion()) return;
+  } else {
+    document.documentElement.classList.remove('motion-wait');
+  }
+
   const animatedElements = document.querySelectorAll('.animate-on-scroll');
 
   if ('IntersectionObserver' in window) {
