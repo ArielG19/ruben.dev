@@ -20,6 +20,9 @@
   const form = document.getElementById('assistant-form');
   const input = document.getElementById('assistant-input');
   const orb = document.getElementById('assistant-orb');
+  const mic = document.getElementById('assistant-mic');
+  const micSelect = document.getElementById('assistant-mic-select');
+  const MIC_KEY = 'ruben_portfolio_mic';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let sdkPromise = null;
@@ -27,6 +30,8 @@
   let session = 0;        // increases with every start or stop: late callbacks are ignored
   let voice = false;
   let frame = 0;
+  let micTimer = 0;
+  let micSilent = false;  // the visitor's microphone has not given any sound so far
 
   root.hidden = false;
 
@@ -87,10 +92,65 @@
     tick();
   }
 
+  // Microphones the visitor can pick. Without permission the browser hides their ids
+  async function listMics() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      return devices.filter(device => device.kind === 'audioinput' && device.deviceId &&
+        !['default', 'communications'].includes(device.deviceId));
+    } catch {
+      return [];
+    }
+  }
+
+  function savedMic() {
+    try { return localStorage.getItem(MIC_KEY) || ''; } catch { return ''; }
+  }
+
+  async function warnSilentMic() {
+    const current = session;
+    micSilent = true;
+    const mics = await listMics();
+    if (current !== session || !micSilent) return;
+    const several = mics.length > 1;
+    setNotice(several
+      ? 'No me llega sonido de tu micrófono. Si estás hablando, elige otro:'
+      : 'No me llega sonido de tu micrófono. Comprueba que está conectado y sin silenciar, o escribe tu pregunta.');
+    micSelect.replaceChildren(new Option('Elige un micrófono', ''), ...mics.map(device => new Option(device.label, device.deviceId)));
+    const saved = savedMic();
+    if (mics.some(device => device.deviceId === saved)) micSelect.value = saved;
+    mic.hidden = !several;
+  }
+
+  function micWorks() {
+    clearInterval(micTimer);
+    if (!micSilent) return;
+    micSilent = false;
+    mic.hidden = true;
+    setNotice('');
+  }
+
+  // A wrong or muted microphone sends pure silence: say so after 5 s of listening
+  function watchMic() {
+    clearInterval(micTimer);
+    let quiet = 0;
+    micTimer = setInterval(() => {
+      if (!conversation) return clearInterval(micTimer);
+      if (conversation.getInputVolume() > 0.01) return micWorks();
+      if (root.dataset.speaking === 'true') return;
+      quiet += 250;
+      if (quiet === 5000 && !micSilent) warnSilentMic();
+    }, 250);
+  }
+
   function finish(text, problem) {
     session += 1;
     conversation = null;
+    clearInterval(micTimer);
     setState('ended', text);
+    // With a silent microphone the notice and the list stay, ready for the next try
+    if (micSilent && !problem) return void warnSilentMic();
+    mic.hidden = true;
     setNotice(problem);
   }
 
@@ -113,6 +173,9 @@
     voice = withVoice;
     log.replaceChildren();
     setNotice('');
+    mic.hidden = true;
+    micSilent = false;
+    root.dataset.speaking = 'false';
     setState('connecting', 'Conectando...');
     if (firstQuestion) addMessage('user', firstQuestion);
 
@@ -128,6 +191,7 @@
           if (current !== session) return;
           const fromUser = role === 'user' || source === 'user';
           const text = sdk.stripAudioTags(message).trim();
+          if (text === '...') return; // the agent's own mark for a silent turn
           // Typed questions are already in the log
           if (!text || (fromUser && !withVoice)) return;
           // The greeting is redundant when the visitor has already asked something
@@ -147,6 +211,12 @@
         }
       };
 
+      if (withVoice) {
+        const saved = savedMic();
+        if (saved && (await listMics()).some(device => device.deviceId === saved)) options.inputDeviceId = saved;
+        if (current !== session) return;
+      }
+
       const opened = await sdk.Conversation.startSession(options);
       if (current !== session) {
         opened.endSession().catch(() => {});
@@ -164,6 +234,7 @@
       }
       if (!withVoice && window.matchMedia('(hover: hover)').matches) input.focus();
       animateOrb();
+      if (withVoice) watchMic();
     } catch (error) {
       if (current !== session) return;
       const noMic = error && ['NotAllowedError', 'SecurityError', 'NotFoundError'].includes(error.name);
@@ -215,6 +286,23 @@
     conversation.sendUserMessage(text);
     status.textContent = 'Pensando...';
     input.value = '';
+  });
+
+  micSelect.addEventListener('change', async () => {
+    const id = micSelect.value;
+    if (!id) return;
+    try { localStorage.setItem(MIC_KEY, id); } catch { /* private mode: only for this conversation */ }
+    if (!conversation) return setNotice('Micrófono elegido. Pulsa «Hablar» para probarlo.');
+    const current = session;
+    try {
+      conversation.sendUserActivity(); // keeps the agent from hanging up meanwhile
+      await conversation.changeInputDevice({ inputDeviceId: id });
+      if (current !== session) return;
+      setNotice('Micrófono cambiado. Habla ahora; si sigo sin oírte, prueba con otro:');
+      watchMic();
+    } catch {
+      if (current === session) setNotice('No he podido usar ese micrófono. Prueba con otro:');
+    }
   });
 
   panel.addEventListener('keydown', event => {

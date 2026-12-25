@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 
@@ -899,6 +899,11 @@
 
       <div class="assistant__notice" id="assistant-notice" role="alert" hidden><span></span></div>
 
+      <div class="assistant__mic" id="assistant-mic" hidden>
+        <label class="sr-only" for="assistant-mic-select">Micrófono</label>
+        <select id="assistant-mic-select"></select>
+      </div>
+
       <form class="assistant__form" id="assistant-form">
         <label class="sr-only" for="assistant-input">Escribe tu pregunta</label>
         <input type="text" id="assistant-input" maxlength="300" autocomplete="off" placeholder="Escribe tu pregunta" disabled>
@@ -937,6 +942,6 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
   <script src="js/motion.js?v=2"></script>
   <script src="js/app.js?v=12" onerror="document.documentElement.classList.remove('js', 'motion-wait')"></script>
-  <script src="js/assistant.js?v=2"></script>
+  <script src="js/assistant.js?v=3"></script>
 </body>
 </html>
