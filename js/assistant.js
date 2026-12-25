@@ -101,6 +101,10 @@
     if (error && error.name === 'NotFoundError') {
       return 'No encuentro ningún micrófono. Puedes escribir tu pregunta.';
     }
+    // 4300: the agent has used up its conversations for today
+    if (error && error.closeCode === 4300) {
+      return 'El asistente ha llegado a su límite de conversaciones por hoy. Vuelve mañana o escríbeme por el formulario.';
+    }
     return 'El asistente no está disponible ahora mismo. Puedes escribirme por el formulario.';
   }
 
@@ -139,7 +143,7 @@
         onDisconnect: details => {
           if (current !== session) return;
           const failed = details && details.reason === 'error';
-          finish('Conversación terminada', failed ? problemFor() : '');
+          finish('Conversación terminada', failed ? problemFor(details) : '');
         }
       };
 
@@ -163,7 +167,8 @@
     } catch (error) {
       if (current !== session) return;
       const noMic = error && ['NotAllowedError', 'SecurityError', 'NotFoundError'].includes(error.name);
-      finish(noMic ? 'Micrófono no disponible' : 'Sin conexión', problemFor(error));
+      const full = error && error.closeCode === 4300;
+      finish(noMic ? 'Micrófono no disponible' : full ? 'Límite de hoy alcanzado' : 'Sin conexión', problemFor(error));
     }
   }
 
