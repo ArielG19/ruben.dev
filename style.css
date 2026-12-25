@@ -2195,6 +2195,339 @@ html.menu-open .site-header .icon-btn:hover {
   background: var(--primary-strong);
 }
 
+/* --- AI assistant (js/assistant.js) --------------------------------------- */
+.assistant[hidden],
+.assistant [hidden] {
+  display: none;
+}
+
+.assistant .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.assistant__launcher {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+}
+
+.assistant__launcher i {
+  color: var(--accent);
+}
+
+.assistant__launcher:hover {
+  border-color: var(--accent);
+}
+
+/* The launcher takes the corner, so "back to top" sits above it */
+.assistant:not([hidden]) ~ .back-to-top {
+  bottom: 88px;
+}
+
+.assistant.is-open ~ .back-to-top {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.assistant__panel {
+  position: fixed;
+  right: 28px;
+  bottom: 88px;
+  z-index: 2600;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(380px, calc(100% - 32px));
+  max-height: min(620px, calc(100dvh - 112px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.6);
+  animation: assistant-in 0.45s var(--ease);
+}
+
+@keyframes assistant-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.assistant__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.assistant__orb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, var(--orange), var(--red) 58%, var(--copper));
+  transform: scale(calc(1 + var(--level, 0) * 0.28));
+}
+
+.assistant__orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--grain);
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+}
+
+.assistant[data-state="connecting"] .assistant__orb {
+  animation: assistant-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes assistant-pulse {
+  to {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+}
+
+.assistant__title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.assistant__status {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.assistant__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text-2);
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.assistant__close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.assistant__intro {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.assistant__asks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.assistant__asks button {
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  transition: border-color 0.3s var(--ease);
+}
+
+.assistant__asks button:hover {
+  border-color: var(--accent);
+}
+
+.assistant__log {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.assistant__log:empty {
+  display: none;
+}
+
+.assistant__msg {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.assistant__msg--agent {
+  align-self: flex-start;
+  background: var(--surface-2);
+}
+
+.assistant__msg--user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: #fff;
+}
+
+.assistant__notice {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--orange-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.assistant__form {
+  display: none;
+  gap: 8px;
+}
+
+.assistant__form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.assistant__form input::placeholder {
+  color: var(--text-2);
+}
+
+.assistant__form input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.assistant__form button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+}
+
+.assistant__form button:hover {
+  background: var(--primary-strong);
+}
+
+.assistant__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.assistant__btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.assistant__btn:hover {
+  border-color: var(--accent);
+}
+
+.assistant__btn--primary {
+  border-color: transparent;
+  background: var(--primary);
+  color: #fff;
+}
+
+.assistant__btn--primary:hover {
+  border-color: transparent;
+  background: var(--primary-strong);
+}
+
+/* What each state shows */
+.assistant__btn--contact,
+.assistant__btn--end {
+  display: none;
+}
+
+.assistant[data-state="ended"] .assistant__btn--contact,
+.assistant[data-state="connecting"] .assistant__btn--end,
+.assistant[data-state="live"] .assistant__btn--end {
+  display: inline-flex;
+}
+
+.assistant[data-state="ended"] .assistant__btn--contact {
+  flex-basis: 100%;
+}
+
+.assistant[data-state="live"] .assistant__form {
+  display: flex;
+}
+
+.assistant:not([data-state="idle"]) .assistant__intro,
+.assistant[data-state="connecting"] [data-assistant-start],
+.assistant[data-state="live"] [data-assistant-start] {
+  display: none;
+}
+
+.assistant__legal {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.assistant__legal a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* --- Scroll reveal ---------------------------------------------------------- */
 .js .animate-on-scroll {
   opacity: 0;
@@ -2624,6 +2957,22 @@ html.menu-open .site-header .icon-btn:hover {
     bottom: 16px;
     width: 44px;
     height: 44px;
+  }
+
+  .assistant__launcher {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .assistant__panel {
+    right: 12px;
+    bottom: 76px;
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 92px);
+  }
+
+  .assistant:not([hidden]) ~ .back-to-top {
+    bottom: 76px;
   }
 }
 

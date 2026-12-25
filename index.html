@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 
@@ -872,6 +872,57 @@
     </div>
   </div>
 
+  <!-- AI assistant (ElevenLabs): js/assistant.js shows it. Nothing is loaded until a conversation starts -->
+  <div class="assistant" id="assistant" data-state="idle" hidden>
+    <section class="assistant__panel" id="assistant-panel" role="dialog" aria-labelledby="assistant-title" hidden>
+      <header class="assistant__head">
+        <span class="assistant__orb" id="assistant-orb" aria-hidden="true"></span>
+        <div>
+          <h2 class="assistant__title" id="assistant-title">Pregunta a mi asistente</h2>
+          <p class="assistant__status" id="assistant-status" role="status">IA de demostración</p>
+        </div>
+        <button type="button" class="assistant__close" id="assistant-close" aria-label="Cerrar el asistente">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="assistant__intro">
+        <p>Te cuenta mis servicios, proyectos y experiencia. Responde una IA, no yo.</p>
+        <div class="assistant__asks">
+          <button type="button" data-assistant-ask>¿Qué es MCP Control?</button>
+          <button type="button" data-assistant-ask>¿Qué servicios ofrece Rubén?</button>
+          <button type="button" data-assistant-ask>¿Qué experiencia tiene?</button>
+        </div>
+      </div>
+
+      <div class="assistant__log" id="assistant-log" role="log" aria-label="Conversación" tabindex="0"></div>
+
+      <div class="assistant__notice" id="assistant-notice" role="alert" hidden><span></span></div>
+
+      <form class="assistant__form" id="assistant-form">
+        <label class="sr-only" for="assistant-input">Escribe tu pregunta</label>
+        <input type="text" id="assistant-input" maxlength="300" autocomplete="off" placeholder="Escribe tu pregunta" disabled>
+        <button type="submit" aria-label="Enviar pregunta"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+      </form>
+
+      <div class="assistant__actions">
+        <button type="button" class="assistant__btn assistant__btn--primary" data-assistant-start="voice">
+          <i class="fas fa-microphone" aria-hidden="true"></i> Hablar
+        </button>
+        <button type="button" class="assistant__btn" data-assistant-start="text">Escribir</button>
+        <a class="assistant__btn assistant__btn--contact" href="#contacto" data-assistant-contact>Ir al formulario</a>
+        <button type="button" class="assistant__btn assistant__btn--end" id="assistant-end">Terminar</button>
+      </div>
+
+      <p class="assistant__legal">Al empezar, ElevenLabs procesa lo que digas o escribas. El audio no se graba y el texto se borra a los 30 días. Voz e IA de <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</p>
+    </section>
+
+    <button type="button" class="assistant__launcher" id="assistant-launcher" aria-expanded="false" aria-controls="assistant-panel">
+      <i class="fas fa-microphone-lines" aria-hidden="true"></i>
+      <span>Pregunta a mi IA</span>
+    </button>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite">
     <i class="fas fa-check-circle" aria-hidden="true"></i>
     <span id="toast-message">Mensaje de notificación</span>
@@ -886,5 +937,6 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
   <script src="js/motion.js?v=2"></script>
   <script src="js/app.js?v=12" onerror="document.documentElement.classList.remove('js', 'motion-wait')"></script>
+  <script src="js/assistant.js?v=1"></script>
 </body>
 </html>
