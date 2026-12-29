@@ -1548,6 +1548,59 @@ html.menu-open .site-header .icon-btn:hover {
   color: #fff;
 }
 
+.certs {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.cert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 20px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.cert__body {
+  flex: 1 1 0;
+  min-width: 180px;
+}
+
+.cert__name {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.cert__org {
+  margin-top: 4px;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+
+.cert__link {
+  padding: 8px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.cert__link i {
+  margin-left: 4px;
+  font-size: 0.8em;
+}
+
+.cert__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* --- CTA ------------------------------------------------------------------ */
 .cta-section {
   padding-top: 40px;
