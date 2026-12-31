@@ -23,6 +23,7 @@
   const mic = document.getElementById('assistant-mic');
   const micSelect = document.getElementById('assistant-mic-select');
   const MIC_KEY = 'ruben_portfolio_mic';
+  const THINKING = 'Pensando...';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let sdkPromise = null;
@@ -32,8 +33,11 @@
   let frame = 0;
   let micTimer = 0;
   let micSilent = false;  // the visitor's microphone has not given any sound so far
+  let micWanted = '';     // last microphone picked in the list
+  let micSwitching = 0;   // session whose microphone is being changed right now
 
   root.hidden = false;
+  panel.tabIndex = -1;    // so keepFocus() can leave the focus here
 
   function loadSdk() {
     if (window.ElevenLabsClient) return Promise.resolve(window.ElevenLabsClient);
@@ -53,12 +57,31 @@
     return sdkPromise;
   }
 
+  // Hiding or disabling the focused control would drop the focus out of the panel,
+  // and Escape would no longer close it
+  function keepFocus(change) {
+    const focused = panel.contains(document.activeElement) ? document.activeElement : null;
+    change();
+    if (focused && (focused.disabled || !focused.getClientRects().length)) panel.focus();
+  }
+
   // idle | connecting | live | ended
   function setState(state, text) {
-    root.dataset.state = state;
-    root.dataset.mode = voice ? 'voice' : 'text';
-    status.textContent = text;
-    input.disabled = state !== 'live';
+    keepFocus(() => {
+      root.dataset.state = state;
+      root.dataset.mode = voice ? 'voice' : 'text';
+      status.textContent = text;
+      input.disabled = state !== 'live';
+    });
+  }
+
+  function showMicList(visible) {
+    keepFocus(() => { mic.hidden = !visible; });
+  }
+
+  // For a turn that ends without an answer to show
+  function stopThinking() {
+    if (status.textContent === THINKING) status.textContent = voice ? 'Te escucho' : 'Escribe tu pregunta';
   }
 
   function setNotice(text) {
@@ -107,6 +130,10 @@
     try { return localStorage.getItem(MIC_KEY) || ''; } catch { return ''; }
   }
 
+  function saveMic(id) {
+    try { localStorage.setItem(MIC_KEY, id); } catch { /* private mode: only for this conversation */ }
+  }
+
   async function warnSilentMic() {
     const current = session;
     micSilent = true;
@@ -119,14 +146,14 @@
     micSelect.replaceChildren(new Option('Elige un micrófono', ''), ...mics.map(device => new Option(device.label, device.deviceId)));
     const saved = savedMic();
     if (mics.some(device => device.deviceId === saved)) micSelect.value = saved;
-    mic.hidden = !several;
+    showMicList(several);
   }
 
   function micWorks() {
     clearInterval(micTimer);
     if (!micSilent) return;
     micSilent = false;
-    mic.hidden = true;
+    showMicList(false);
     setNotice('');
   }
 
@@ -150,30 +177,45 @@
     setState('ended', text);
     // With a silent microphone the notice and the list stay, ready for the next try
     if (micSilent && !problem) return void warnSilentMic();
-    mic.hidden = true;
+    showMicList(false);
     setNotice(problem);
   }
 
+  // The server reports the time limit as a normal close; the SDK also knows it as an error
+  function outOfTime({ closeReason, context }) {
+    return closeReason === 'Max call duration exceeded' || Boolean(context && context.type === 'max_duration_exceeded');
+  }
+
+  // What to show for an error: a short status and a notice with what the visitor can do
   function problemFor(error) {
-    if (error && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
-      return 'No tengo permiso para usar el micrófono. Puedes escribir tu pregunta.';
+    const { name, closeCode } = error || {};
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      return { status: 'Micrófono no disponible', notice: 'No tengo permiso para usar el micrófono. Puedes escribir tu pregunta.' };
     }
-    if (error && error.name === 'NotFoundError') {
-      return 'No encuentro ningún micrófono. Puedes escribir tu pregunta.';
+    if (name === 'NotFoundError') {
+      return { status: 'Micrófono no disponible', notice: 'No encuentro ningún micrófono. Puedes escribir tu pregunta.' };
+    }
+    // In use by another program, or unplugged just before opening it
+    if (name === 'NotReadableError' || name === 'OverconstrainedError') {
+      return { status: 'Micrófono no disponible', notice: 'No puedo usar tu micrófono. Comprueba que está conectado y que otra aplicación no lo tiene ocupado, o escribe tu pregunta.' };
     }
     // 4300: the agent has used up its conversations for today
-    if (error && error.closeCode === 4300) {
-      return 'El asistente ha llegado a su límite de conversaciones por hoy. Vuelve mañana o escríbeme por el formulario.';
+    if (closeCode === 4300) {
+      return { status: 'Límite de hoy alcanzado', notice: 'El asistente ha llegado a su límite de conversaciones por hoy. Vuelve mañana o escríbeme por el formulario.' };
     }
-    return 'El asistente no está disponible ahora mismo. Puedes escribirme por el formulario.';
+    if (error && outOfTime(error)) {
+      return { status: 'Conversación terminada', notice: 'Hemos llegado a la duración máxima. Puedes empezar otra conversación.' };
+    }
+    return { status: 'Sin conexión', notice: 'El asistente no está disponible ahora mismo. Puedes escribirme por el formulario.' };
   }
 
   async function start(withVoice, firstQuestion) {
     const current = ++session;
+    let greetingPending = Boolean(firstQuestion);
     voice = withVoice;
     log.replaceChildren();
     setNotice('');
-    mic.hidden = true;
+    showMicList(false);
     micSilent = false;
     root.dataset.speaking = 'false';
     setState('connecting', 'Conectando...');
@@ -190,12 +232,18 @@
         onMessage: ({ message, role, source }) => {
           if (current !== session) return;
           const fromUser = role === 'user' || source === 'user';
+          if (fromUser && !withVoice) return; // typed questions are already in the log
           const text = sdk.stripAudioTags(message).trim();
-          if (text === '...') return; // the agent's own mark for a silent turn
-          // Typed questions are already in the log
-          if (!text || (fromUser && !withVoice)) return;
           // The greeting is redundant when the visitor has already asked something
-          if (!fromUser && firstQuestion && text.startsWith(GREETING)) return;
+          if (!fromUser && greetingPending) {
+            greetingPending = false;
+            if (text.startsWith(GREETING)) return;
+          }
+          // '...' is the agent's own mark for a silent turn
+          if (!text || text === '...') {
+            if (!fromUser) stopThinking();
+            return;
+          }
           addMessage(fromUser ? 'user' : 'agent', text);
           if (!fromUser && !withVoice) setState('live', 'Escribe tu pregunta');
         },
@@ -204,10 +252,19 @@
           root.dataset.speaking = String(mode === 'speaking');
           status.textContent = mode === 'speaking' ? 'Hablando' : 'Te escucho';
         },
+        // Only server errors carry an errorType. After the others the agent can still answer
+        onError: (message, details) => {
+          if (current !== session || !details || !('errorType' in details)) return;
+          if (status.textContent !== THINKING) return;
+          stopThinking();
+          if (!micSilent) setNotice('No he podido responder. Prueba a preguntármelo otra vez.');
+        },
         onDisconnect: details => {
           if (current !== session) return;
-          const failed = details && details.reason === 'error';
-          finish('Conversación terminada', failed ? problemFor(details) : '');
+          const problematic = details && (details.reason === 'error' || outOfTime(details));
+          if (!problematic) return finish('Conversación terminada', '');
+          const problem = problemFor(details);
+          finish(problem.status, problem.notice);
         }
       };
 
@@ -230,16 +287,15 @@
       }
       if (firstQuestion) {
         conversation.sendUserMessage(firstQuestion);
-        status.textContent = 'Pensando...';
+        status.textContent = THINKING;
       }
       if (!withVoice && window.matchMedia('(hover: hover)').matches) input.focus();
       animateOrb();
       if (withVoice) watchMic();
     } catch (error) {
       if (current !== session) return;
-      const noMic = error && ['NotAllowedError', 'SecurityError', 'NotFoundError'].includes(error.name);
-      const full = error && error.closeCode === 4300;
-      finish(noMic ? 'Micrófono no disponible' : full ? 'Límite de hoy alcanzado' : 'Sin conexión', problemFor(error));
+      const problem = problemFor(error);
+      finish(problem.status, problem.notice);
     }
   }
 
@@ -283,26 +339,46 @@
     const text = input.value.trim();
     if (!text || !conversation) return;
     addMessage('user', text);
+    if (!micSilent) setNotice('');
     conversation.sendUserMessage(text);
-    status.textContent = 'Pensando...';
+    status.textContent = THINKING;
     input.value = '';
   });
 
-  micSelect.addEventListener('change', async () => {
-    const id = micSelect.value;
-    if (!id) return;
-    try { localStorage.setItem(MIC_KEY, id); } catch { /* private mode: only for this conversation */ }
-    if (!conversation) return setNotice('Micrófono elegido. Pulsa «Hablar» para probarlo.');
-    const current = session;
+  async function useMic(id) {
     try {
       conversation.sendUserActivity(); // keeps the agent from hanging up meanwhile
       await conversation.changeInputDevice({ inputDeviceId: id });
-      if (current !== session) return;
-      setNotice('Micrófono cambiado. Habla ahora; si sigo sin oírte, prueba con otro:');
-      watchMic();
+      return true;
     } catch {
-      if (current === session) setNotice('No he podido usar ese micrófono. Prueba con otro:');
+      return false;
     }
+  }
+
+  micSelect.addEventListener('change', async () => {
+    const current = session;
+    micWanted = micSelect.value;
+    if (!micWanted) return;
+    if (!conversation) {
+      saveMic(micWanted);
+      return setNotice('Micrófono elegido. Pulsa «Hablar» para probarlo.');
+    }
+    // The SDK rejects a change during another one: the loop below goes on with the last pick
+    if (micSwitching === current) return;
+    micSwitching = current;
+    clearInterval(micTimer); // sound from the old microphone does not count
+    let id, works;
+    do {
+      id = micWanted;
+      works = await useMic(id);
+      if (works && micWanted === id) saveMic(id);
+    } while (current === session && micWanted && micWanted !== id);
+    if (micSwitching === current) micSwitching = 0;
+    if (current !== session) return;
+    setNotice(works
+      ? 'Micrófono cambiado. Habla ahora; si sigo sin oírte, prueba con otro:'
+      : 'No he podido usar ese micrófono. Prueba con otro:');
+    watchMic();
   });
 
   panel.addEventListener('keydown', event => {
